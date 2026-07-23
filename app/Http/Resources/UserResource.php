@@ -23,7 +23,10 @@ class UserResource extends JsonResource
             'phone' => $this->phone,
             'photo' => $this->photo,
             'roles' => $this->roles->pluck('name'),
-            'merchant' => new MerchantResource($this->merchant),
+            'merchant' => $this->when(
+                $this->relationLoaded('merchant') && $this->merchant !== null,
+                fn () => new MerchantResource($this->merchant)
+            ),
         ];
     }
 }
