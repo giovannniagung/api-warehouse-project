@@ -3,10 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\TransactionRequest;
+use App\Http\Requests\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Services\TransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
@@ -61,9 +61,9 @@ class TransactionController extends Controller
         return response()->json($transactions);
     }
 
-    public function update(Request $request, int $id)
+    public function update(UpdateTransactionRequest $request, int $id)
     {
-        $transaction = $this->transactionService->update($id, $request->all());
+        $transaction = $this->transactionService->update($id, $request->validated());
         return response()->json(['message' => 'Transaction updated successfully', 'data' => $transaction]);
     }
 
