@@ -176,7 +176,7 @@ class TransactionServiceTest extends TestCase
     public function test_get_all_delegates_to_repository(): void
     {
         $this->transactionRepo->shouldReceive('getAll')
-            ->with(['*'])
+            ->with(['*'], 15)
             ->once()
             ->andReturn(collect([]));
 

@@ -32,7 +32,7 @@ class WarehouseServiceTest extends TestCase
     public function test_get_all_delegates_to_repository(): void
     {
         $this->warehouseRepo->shouldReceive('getAll')
-            ->with(['*'])
+            ->with(['*'], 10)
             ->once()
             ->andReturn(collect([]));
 
