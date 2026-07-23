@@ -97,4 +97,31 @@ class AuthTest extends TestCase
 
         $response->assertStatus(401);
     }
+
+    /** @test */
+    public function test_logout_revokes_sanctum_token(): void
+    {
+        $user = User::factory()->create([
+            'password' => bcrypt('password123'),
+        ]);
+
+        // Login to get a token
+        $loginResponse = $this->postJson('/api/token-login', [
+            'email'    => $user->email,
+            'password' => 'password123',
+        ]);
+
+        $token = $loginResponse->json('token');
+        $this->assertNotNull($token);
+
+        // Logout using the token
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/logout')
+            ->assertStatus(200);
+
+        // Token should no longer be valid
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/user')
+            ->assertStatus(401);
+    }
 }
