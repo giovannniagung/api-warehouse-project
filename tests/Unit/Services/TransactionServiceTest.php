@@ -196,4 +196,48 @@ class TransactionServiceTest extends TestCase
 
         $this->service->getTransactionById(999, ['*']);
     }
+
+    /** @test */
+    public function test_delete_transaction_restores_merchant_stock(): void
+    {
+        // Arrange — transaction has 2 products
+        $tp1 = (object) ['product_id' => 1, 'quantity' => 3];
+        $tp2 = (object) ['product_id' => 2, 'quantity' => 2];
+
+        $transaction = (object) [
+            'id'                  => 10,
+            'merchant_id'         => 5,
+            'transactionProducts' => collect([$tp1, $tp2]),
+        ];
+
+        $mp1 = (object) ['stock' => 7];
+        $mp2 = (object) ['stock' => 4];
+
+        $this->transactionRepo->shouldReceive('getById')
+            ->with(10, ['*'])
+            ->andReturn($transaction);
+
+        $this->merchantProductRepo->shouldReceive('getByMerchantAndProduct')
+            ->with(5, 1)
+            ->andReturn($mp1);
+
+        $this->merchantProductRepo->shouldReceive('getByMerchantAndProduct')
+            ->with(5, 2)
+            ->andReturn($mp2);
+
+        // Stock is restored: 7+3=10 and 4+2=6
+        $this->merchantProductRepo->shouldReceive('updateStock')
+            ->with(5, 1, 10)
+            ->once();
+
+        $this->merchantProductRepo->shouldReceive('updateStock')
+            ->with(5, 2, 6)
+            ->once();
+
+        $this->transactionRepo->shouldReceive('delete')
+            ->with(10)
+            ->once();
+
+        $this->service->delete(10);
+    }
 }

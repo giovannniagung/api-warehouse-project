@@ -151,7 +151,25 @@ class TransactionService
 
     public function delete(int $id)
     {
-        return $this->transactionRepository->delete($id);
+        return DB::transaction(function () use ($id) {
+            $transaction = $this->transactionRepository->getById($id, ['*']);
+
+            // Kembalikan stok ke merchant untuk setiap produk di transaksi ini
+            foreach ($transaction->transactionProducts as $tp) {
+                $merchantProduct = $this->merchantProductRepository
+                    ->getByMerchantAndProduct($transaction->merchant_id, $tp->product_id);
+
+                if ($merchantProduct) {
+                    $this->merchantProductRepository->updateStock(
+                        $transaction->merchant_id,
+                        $tp->product_id,
+                        $merchantProduct->stock + $tp->quantity
+                    );
+                }
+            }
+
+            return $this->transactionRepository->delete($id);
+        });
     }
 
     public function createTransactionProducts(int $transactionId, array $products)
