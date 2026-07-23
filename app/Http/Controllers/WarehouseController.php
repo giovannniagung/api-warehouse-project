@@ -6,6 +6,7 @@ use App\Services\WarehouseService;
 use App\Http\Resources\WarehouseResource;
 use App\Http\Requests\WarehouseRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class WarehouseController extends Controller
@@ -23,12 +24,12 @@ class WarehouseController extends Controller
     /**
      * Menampilkan daftar gudang dengan kolom tertentu.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $fields = ['id', 'name', 'photo', 'phone'];
+        $fields  = ['id', 'name', 'photo', 'phone'];
+        $perPage = (int) $request->query('per_page', 10);
 
-        // Mengambil data melalui service, default ke semua kolom jika $fields kosong
-        $warehouses = $this->warehouseService->getAll($fields ?: ['*']);
+        $warehouses = $this->warehouseService->getAll($fields, $perPage);
 
         return response()->json(WarehouseResource::collection($warehouses));
     }

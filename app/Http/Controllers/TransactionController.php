@@ -7,6 +7,7 @@ use App\Http\Requests\UpdateTransactionRequest;
 use App\Http\Resources\TransactionResource;
 use App\Services\TransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 
 class TransactionController extends Controller
 {
@@ -17,11 +18,12 @@ class TransactionController extends Controller
         $this->transactionService = $transactionService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $fields = ['*'];
+        $fields  = ['*'];
+        $perPage = (int) $request->query('per_page', 15);
 
-        $transactions = $this->transactionService->getAll($fields);
+        $transactions = $this->transactionService->getAll($fields, $perPage);
 
         return response()->json(TransactionResource::collection($transactions));
     }

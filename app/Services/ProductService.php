@@ -18,9 +18,9 @@ class ProductService
     /**
      * Mengambil semua data produk melalui repositori.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
-        return $this->productRepository->getAll($fields);
+        return $this->productRepository->getAll($fields, $perPage);
     }
 
     /**

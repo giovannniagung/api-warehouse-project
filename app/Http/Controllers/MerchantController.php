@@ -6,6 +6,7 @@ use App\Services\MerchantService;
 use App\Http\Resources\MerchantResource;
 use App\Http\Requests\MerchantRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Auth;
 
@@ -24,15 +25,13 @@ class MerchantController extends Controller
     /**
      * Menampilkan daftar semua merchant.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        // Menentukan field (default semua kolom)
-        $fields = ['*'];
+        $fields  = ['*'];
+        $perPage = (int) $request->query('per_page', 10);
 
-        // Mengambil data melalui merchantService
-        $merchants = $this->merchantService->getAll($fields ?: ['*']);
+        $merchants = $this->merchantService->getAll($fields, $perPage);
 
-        // Mengembalikan koleksi merchant dalam format JSON
         return response()->json(MerchantResource::collection($merchants));
     }
 

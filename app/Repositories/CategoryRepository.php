@@ -6,9 +6,9 @@ use App\Models\Category;
 
 class CategoryRepository
 {
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
-        return Category::select($fields)->latest()->paginate(10);
+        return Category::select($fields)->latest()->paginate($perPage);
         // name, tagline, blablalbla, ada 100 column
         // 1jt data, 100 column
     }

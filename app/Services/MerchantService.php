@@ -18,9 +18,9 @@ class MerchantService
     /**
      * Mengambil semua data merchant melalui repositori.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
-        return $this->merchantRepository->getAll($fields);
+        return $this->merchantRepository->getAll($fields, $perPage);
     }
 
     /**

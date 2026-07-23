@@ -18,9 +18,9 @@ class CategoryService
     /**
      * Mengambil semua data kategori.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
-        return $this->categoryRepository->getAll($fields);
+        return $this->categoryRepository->getAll($fields, $perPage);
     }
 
     /**

@@ -7,12 +7,12 @@ use App\Models\TransactionProduct;
 
 class TransactionRepository
 {
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 15)
     {
         return Transaction::select($fields)
             ->with(['transactionProducts.product', 'merchant.keeper']) // eager loading
             ->latest()
-            ->paginate(50);
+            ->paginate($perPage);
     }
 
     public function getById(int $id, array $fields)

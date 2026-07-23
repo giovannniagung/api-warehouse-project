@@ -6,6 +6,7 @@ use App\Http\Requests\CategoryRequest;
 use App\Http\Resources\CategoryResource;
 use App\Services\CategoryService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Http\Request;
 
 class CategoryController extends Controller
 {
@@ -17,11 +18,12 @@ class CategoryController extends Controller
         $this->categoryService = $categoryService;
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $fields = ['id', 'name', 'photo', 'tagline'];
+        $fields  = ['id', 'name', 'photo', 'tagline'];
+        $perPage = (int) $request->query('per_page', 10);
 
-        $categories = $this->categoryService->getAll($fields);
+        $categories = $this->categoryService->getAll($fields, $perPage);
 
         return response()->json(CategoryResource::collection($categories));
     }

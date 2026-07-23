@@ -9,12 +9,12 @@ class MerchantRepository
     /**
      * Mengambil semua data merchant dengan relasi keeper dan produk.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
         return Merchant::select($fields)
             ->with(['keeper', 'products.category'])
             ->latest()
-            ->paginate(10);
+            ->paginate($perPage);
     }
 
     /**

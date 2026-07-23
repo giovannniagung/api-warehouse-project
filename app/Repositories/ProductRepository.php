@@ -9,12 +9,12 @@ class ProductRepository
     /**
      * Mengambil semua data produk beserta relasi kategorinya.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
         return Product::select($fields)
             ->with(['category'])
             ->latest()
-            ->paginate(10);
+            ->paginate($perPage);
     }
 
     /**

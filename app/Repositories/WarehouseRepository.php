@@ -9,12 +9,12 @@ class WarehouseRepository
     /**
      * Mengambil semua data gudang beserta produknya.
      */
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 10)
     {
         return Warehouse::select($fields)
             ->with(['products.category'])
             ->latest()
-            ->paginate(10);
+            ->paginate($perPage);
     }
 
     /**

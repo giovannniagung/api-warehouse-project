@@ -6,6 +6,7 @@ use App\Services\ProductService;
 use App\Http\Resources\ProductResource;
 use App\Http\Requests\ProductRequest;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class ProductController extends Controller
@@ -23,11 +24,12 @@ class ProductController extends Controller
     /**
      * Menampilkan daftar produk dengan kolom tertentu.
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
-        $fields = ["id", "name", "thumbnail", "price", "about", "category_id"];
+        $fields   = ["id", "name", "thumbnail", "price", "about", "category_id"];
+        $perPage  = (int) $request->query('per_page', 10);
 
-        $products = $this->productService->getAll($fields);
+        $products = $this->productService->getAll($fields, $perPage);
 
         return response()->json(ProductResource::collection($products));
     }

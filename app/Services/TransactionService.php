@@ -29,9 +29,9 @@ class TransactionService
         $this->merchantProductRepository = $merchantProductRepository;
     }
 
-    public function getAll(array $fields)
+    public function getAll(array $fields, int $perPage = 15)
     {
-        return $this->transactionRepository->getAll($fields);
+        return $this->transactionRepository->getAll($fields, $perPage);
     }
 
     public function getTransactionById(int $id, array $fields)
