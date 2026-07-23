@@ -79,7 +79,7 @@ class MerchantProductService
                 ]);
             }
 
-            if (!$warehouseId) {
+            if (is_null($warehouseId) || $warehouseId <= 0) {
                 throw ValidationException::withMessages([
                     'warehouse_id' => ['warehouse ID is required when increasing stock']
                 ]);
