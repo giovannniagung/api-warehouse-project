@@ -121,28 +121,45 @@ class MerchantProductService
 
     /**
      * Menghapus produk dari daftar milik merchant.
+     * Sisa stok di merchant dikembalikan ke gudang asal secara atomik.
      */
     public function removeProductFromMerchant(int $merchantId, int $productId)
     {
-        // Mencari data merchant
-        $merchant = $this->merchantRepository->getById($merchantId, ['*']);
+        return DB::transaction(function () use ($merchantId, $productId) {
+            // Mencari data merchant
+            $merchant = $this->merchantRepository->getById($merchantId, ['*']);
 
-        if (!$merchant) {
-            throw ValidationException::withMessages([
-                'product' => ['merchant not found.']
-            ]);
-        }
+            if (!$merchant) {
+                throw ValidationException::withMessages([
+                    'product' => ['merchant not found.']
+                ]);
+            }
 
-        // Mengecek apakah produk memang terhubung dengan merchant tersebut
-        $exists = $this->merchantProductRepository->getByMerchantAndProduct($merchantId, $productId);
+            // Mengecek apakah produk memang terhubung dengan merchant tersebut
+            $exists = $this->merchantProductRepository->getByMerchantAndProduct($merchantId, $productId);
 
-        if (!$exists) {
-            throw ValidationException::withMessages([
-                'product' => ['Product not assigned to this merchant.']
-            ]);
-        }
+            if (!$exists) {
+                throw ValidationException::withMessages([
+                    'product' => ['Product not assigned to this merchant.']
+                ]);
+            }
 
-        // Melakukan detach produk dari merchant
-        return $merchant->products()->detach($productId);
+            // Kembalikan sisa stok ke gudang asal sebelum detach
+            if ($exists->stock > 0 && $exists->warehouse_id) {
+                $warehouseProduct = $this->warehouseProductRepository
+                    ->getByWarehouseAndProduct($exists->warehouse_id, $productId);
+
+                if ($warehouseProduct) {
+                    $this->warehouseProductRepository->updateStock(
+                        $exists->warehouse_id,
+                        $productId,
+                        $warehouseProduct->stock + $exists->stock
+                    );
+                }
+            }
+
+            // Melakukan detach produk dari merchant
+            return $merchant->products()->detach($productId);
+        });
     }
 }

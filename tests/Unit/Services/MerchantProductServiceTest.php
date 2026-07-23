@@ -195,4 +195,91 @@ class MerchantProductServiceTest extends TestCase
 
         $this->service->updateStock(2, 5, 20, 1); // wants 20, only 10+2=12 available
     }
+
+    /** @test */
+    public function test_remove_product_returns_stock_to_warehouse(): void
+    {
+        $merchantModel = Mockery::mock();
+        $merchantModel->shouldReceive('products->detach')->with(5)->once()->andReturn(1);
+
+        $existing = (object) [
+            'stock'        => 15,
+            'warehouse_id' => 1,
+        ];
+        $warehouseProduct = (object) ['stock' => 10];
+
+        $this->merchantRepo->shouldReceive('getById')
+            ->with(2, ['*'])
+            ->andReturn($merchantModel);
+
+        $this->merchantProductRepo->shouldReceive('getByMerchantAndProduct')
+            ->with(2, 5)
+            ->andReturn($existing);
+
+        $this->warehouseProductRepo->shouldReceive('getByWarehouseAndProduct')
+            ->with(1, 5)
+            ->andReturn($warehouseProduct);
+
+        // Warehouse stock should be restored: 10 + 15 = 25
+        $this->warehouseProductRepo->shouldReceive('updateStock')
+            ->with(1, 5, 25)
+            ->once();
+
+        $this->service->removeProductFromMerchant(2, 5);
+    }
+
+    /** @test */
+    public function test_remove_product_skips_stock_return_when_stock_is_zero(): void
+    {
+        $merchantModel = Mockery::mock();
+        $merchantModel->shouldReceive('products->detach')->with(5)->once()->andReturn(1);
+
+        $existing = (object) [
+            'stock'        => 0,
+            'warehouse_id' => 1,
+        ];
+
+        $this->merchantRepo->shouldReceive('getById')
+            ->with(2, ['*'])
+            ->andReturn($merchantModel);
+
+        $this->merchantProductRepo->shouldReceive('getByMerchantAndProduct')
+            ->with(2, 5)
+            ->andReturn($existing);
+
+        // No warehouse stock update should happen
+        $this->warehouseProductRepo->shouldNotReceive('updateStock');
+
+        $this->service->removeProductFromMerchant(2, 5);
+    }
+
+    /** @test */
+    public function test_remove_product_throws_if_merchant_not_found(): void
+    {
+        $this->merchantRepo->shouldReceive('getById')
+            ->with(99, ['*'])
+            ->andReturn(null);
+
+        $this->expectException(ValidationException::class);
+
+        $this->service->removeProductFromMerchant(99, 5);
+    }
+
+    /** @test */
+    public function test_remove_product_throws_if_product_not_assigned(): void
+    {
+        $merchantModel = Mockery::mock();
+
+        $this->merchantRepo->shouldReceive('getById')
+            ->with(2, ['*'])
+            ->andReturn($merchantModel);
+
+        $this->merchantProductRepo->shouldReceive('getByMerchantAndProduct')
+            ->with(2, 5)
+            ->andReturn(null);
+
+        $this->expectException(ValidationException::class);
+
+        $this->service->removeProductFromMerchant(2, 5);
+    }
 }
