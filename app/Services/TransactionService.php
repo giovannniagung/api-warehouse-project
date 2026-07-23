@@ -115,7 +115,13 @@ class TransactionService
                     'sub_total' => $productSubTotal,
                 ];
 
-                $newStock = max(0, $merchantProduct->stock - $productData['quantity']);
+                if ($merchantProduct->stock < $productData['quantity']) {
+                    throw ValidationException::withMessages([
+                        'stock' => ['Insufficient stock for product ' . $productData['product_id']],
+                    ]);
+                }
+
+                $newStock = $merchantProduct->stock - $productData['quantity'];
 
                 $this->merchantProductRepository->updateStock($data['merchant_id'], $productData['product_id'], $newStock);
             }
