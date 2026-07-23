@@ -24,8 +24,8 @@ class CategoryRequest extends FormRequest
     {
         return [
             'name' => 'required|string|max:255|unique:categories,name,' . $this->route('category'),
-            'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
-            'tagline' => 'required|string|max:255',
+            'photo'   => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'tagline' => 'nullable|string|max:255',
         ];
     }
 }

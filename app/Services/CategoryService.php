@@ -67,7 +67,7 @@ class CategoryService
         $fields = ['id', 'photo'];
         $category = $this->categoryRepository->getById($id, $fields);
 
-        if (!$category->photo) {
+        if ($category->photo) {
             $this->deletePhoto($category->photo);
         }
 
@@ -85,8 +85,11 @@ class CategoryService
     /**
      * Logika internal untuk menghapus file foto dari disk.
      */
-    private function deletePhoto(string $photoPath)
+    private function deletePhoto(?string $photoPath)
     {
+        if (empty($photoPath)) {
+            return;
+        }
         $relativePath = 'categories/' . basename($photoPath);
         if (Storage::disk('public')->exists($relativePath)) {
             Storage::disk('public')->delete($relativePath);

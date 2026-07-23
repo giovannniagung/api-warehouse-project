@@ -14,8 +14,8 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
-            $table->string('photo');
-            $table->string('tagline');
+            $table->string('photo')->nullable();
+            $table->string('tagline')->nullable();
             $table->softDeletes();
             $table->timestamps();
         });

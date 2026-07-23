@@ -96,7 +96,7 @@ class TransactionService
                     ]);
                 }
 
-                $product = $this->productRepository->getById($productData['product_id'], ['id', 'name']);
+                $product = $this->productRepository->getById($productData['product_id'], ['id', 'name', 'price']);
 
                 if (!$product) {
                     throw ValidationException::withMessages([

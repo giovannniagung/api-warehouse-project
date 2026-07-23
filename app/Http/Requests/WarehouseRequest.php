@@ -24,7 +24,7 @@ class WarehouseRequest extends FormRequest
         return [
             'name' => 'required|string|max:255|unique:warehouses,name,' . $this->route('warehouse'),
             'address' => 'required|string',
-            'photo' => 'required|image|mimes:jpeg,png,jpg|max:2048',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'phone' => 'required|string|max:15',
         ];
     }

@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name')->unique();
             $table->text('address');
-            $table->string('photo');
+            $table->string('photo')->nullable();
             $table->string('phone')->unique();
             $table->softDeletes();
             $table->timestamps();

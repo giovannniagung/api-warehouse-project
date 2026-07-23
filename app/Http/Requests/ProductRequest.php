@@ -26,8 +26,8 @@ class ProductRequest extends FormRequest
             "name" =>
             "required|string|max:255|unique:products,name," .
                 $this->route("product"),
-            "thumbnail" => "required|image|mimes:jpeg,jpg,png|max:2048",
-            "about" => "required|string",
+            "thumbnail" => "nullable|image|mimes:jpeg,jpg,png|max:2048",
+            "about"     => "nullable|string",
             "price" => "required|integer|min:0",
             "category_id" => "required|exists:categories,id",
             "is_populer" => "boolean",
