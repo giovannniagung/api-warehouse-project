@@ -8,6 +8,7 @@ use App\Http\Resources\TransactionResource;
 use App\Services\TransactionService;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 
 class TransactionController extends Controller
 {
@@ -40,6 +41,7 @@ class TransactionController extends Controller
         try {
             $fields = ['*'];
             $transaction = $this->transactionService->getTransactionById($id, $fields);
+            Gate::authorize('view', $transaction);
             return response()->json(new TransactionResource($transaction));
         } catch (ModelNotFoundException $e) {
             return response()->json([

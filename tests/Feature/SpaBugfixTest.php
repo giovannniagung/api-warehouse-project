@@ -128,4 +128,19 @@ class SpaBugfixTest extends TestCase
                 ->assertJsonPath($prefix.'transaction_products.0.product.category.name', $category);
         }
     }
+
+    public function test_keeper_cannot_view_another_merchants_transaction(): void
+    {
+        [, , $transaction] = $this->keeperWithTransaction();
+        $other = User::factory()->create();
+        $other->assignRole('keeper');
+        $url = "/api/transactions/{$transaction->id}";
+
+        // Keeper tanpa merchant, lalu keeper dengan merchant lain.
+        $this->actingAs($other)->getJson($url)->assertForbidden();
+        Merchant::factory()->create(['keeper_id' => $other->id]);
+        $this->actingAs($other->fresh())->getJson($url)->assertForbidden();
+
+        $this->actingAs($this->manager)->getJson($url)->assertOk();
+    }
 }
