@@ -40,7 +40,7 @@ class WarehouseController extends Controller
     public function show(int $id): JsonResponse
     {
         try {
-            $fields = ['id', 'name', 'photo', 'phone']; // Kolom yang ditentukan secara manual
+            $fields = ['id', 'name', 'photo', 'phone', 'address']; // Kolom yang ditentukan secara manual
 
             $warehouse = $this->warehouseService->getById($id, $fields);
 

@@ -42,7 +42,7 @@ class MerchantController extends Controller
     {
         try {
             // Field spesifik yang diminta sesuai gambar
-            $fields = ['id', 'name', 'photo', 'keeper_id'];
+            $fields = ['id', 'name', 'photo', 'keeper_id', 'address', 'phone'];
             
             // Mencari merchant melalui service
             $merchant = $this->merchantService->getById($id, $fields);
