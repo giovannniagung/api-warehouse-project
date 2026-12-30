@@ -64,6 +64,8 @@ Route::middleware(['auth:sanctum', 'role:manager|keeper'])->group(function () {
     Route::post('transactions', [TransactionController::class, 'store']);
     Route::get('transactions/{transaction}', [TransactionController::class, 'show']);
 
+    Route::get('dashboard-summary', [TransactionController::class, 'summary']);
+
     Route::get('my-merchant', [MerchantController::class, 'getMyMerchantProfile']);
     Route::get('/my-merchant/transactions', [TransactionController::class, 'getTransactionsByMerchant']);
 });

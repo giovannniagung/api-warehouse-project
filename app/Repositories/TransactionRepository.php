@@ -15,6 +15,19 @@ class TransactionRepository
             ->paginate($perPage);
     }
 
+    /** Total atas semua transaksi; merchantId null berarti semua merchant. */
+    public function summary(?int $merchantId): array
+    {
+        $query = Transaction::query()
+            ->when($merchantId !== null, fn ($q) => $q->where('merchant_id', $merchantId));
+
+        return [
+            'total_transactions' => (clone $query)->count(),
+            'total_revenue' => (int) (clone $query)->sum('grand_total'),
+            'total_products_sold' => (int) TransactionProduct::whereIn('transaction_id', $query->select('id'))->sum('quantity'),
+        ];
+    }
+
     public function getById(int $id, array $fields)
     {
         return Transaction::select($fields)

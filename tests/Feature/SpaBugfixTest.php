@@ -164,4 +164,45 @@ class SpaBugfixTest extends TestCase
             ->assertJsonPath('transaction_products.0.product.category.name', $category)
             ->assertJsonPath('products.0.name', $name);
     }
+
+    public function test_dashboard_summary_counts_every_transaction_in_scope(): void
+    {
+        [$keeper, $merchant, $transaction] = $this->keeperWithTransaction();
+        $productId = $transaction->transactionProducts()->first()->product_id;
+
+        // Lebih banyak dari satu halaman (15 manager, 10 keeper).
+        for ($i = 0; $i < 15; $i++) {
+            $extra = $transaction->replicate();
+            $extra->save();
+            $extra->transactionProducts()->create([
+                'product_id' => $productId, 'quantity' => 2, 'price' => 1000, 'sub_total' => 2000,
+            ]);
+        }
+        // Transaksi yang dihapus tidak ikut dihitung.
+        $deleted = $transaction->replicate();
+        $deleted->save();
+        $deleted->transactionProducts()->create([
+            'product_id' => $productId, 'quantity' => 9, 'price' => 1000, 'sub_total' => 9000,
+        ]);
+        $deleted->delete();
+
+        [$otherKeeper] = $this->keeperWithTransaction();
+        $idle = User::factory()->create();
+        $idle->assignRole('keeper');
+
+        foreach ([
+            [$this->manager, 17, 37400, 34],
+            [$keeper, 16, 35200, 32],
+            [$otherKeeper, 1, 2200, 2],
+            [$idle, 0, 0, 0],
+        ] as [$user, $count, $revenue, $sold]) {
+            $this->actingAs($user->fresh())->getJson('/api/dashboard-summary')
+                ->assertOk()
+                ->assertExactJson([
+                    'total_transactions' => $count,
+                    'total_revenue' => $revenue,
+                    'total_products_sold' => $sold,
+                ]);
+        }
+    }
 }

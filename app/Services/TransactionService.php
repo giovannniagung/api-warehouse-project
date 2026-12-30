@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use App\Repositories\TransactionRepository;
 use App\Repositories\ProductRepository;
 use App\Repositories\MerchantRepository;
@@ -32,6 +33,16 @@ class TransactionService
     public function getAll(array $fields, int $perPage = 15)
     {
         return $this->transactionRepository->getAll($fields, $perPage);
+    }
+
+    public function getDashboardSummary(User $user): array
+    {
+        if ($user->hasRole('manager')) {
+            return $this->transactionRepository->summary(null);
+        }
+
+        // Keeper tanpa merchant tidak punya transaksi; id 0 tidak pernah dipakai.
+        return $this->transactionRepository->summary($user->merchant?->id ?? 0);
     }
 
     public function getTransactionById(int $id, array $fields)

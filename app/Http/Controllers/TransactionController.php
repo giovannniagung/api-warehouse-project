@@ -36,6 +36,11 @@ class TransactionController extends Controller
         return response()->json(['message' => 'Transaction created successfully', 'data' => $transaction], 201);
     }
 
+    public function summary(Request $request)
+    {
+        return response()->json($this->transactionService->getDashboardSummary($request->user()));
+    }
+
     public function show(int $id)
     {
         try {
