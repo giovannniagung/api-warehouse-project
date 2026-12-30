@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Merchant;
+use App\Models\Product;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -73,5 +75,57 @@ class SpaBugfixTest extends TestCase
             ->assertOk()
             ->assertJsonFragment(['address' => 'Jalan Toko 1'])
             ->assertJsonFragment(['phone' => '081200000002']);
+    }
+
+    /** @return array{User, Merchant, Transaction} */
+    private function keeperWithTransaction(): array
+    {
+        $keeper = User::factory()->create();
+        $keeper->assignRole('keeper');
+        $merchant = Merchant::factory()->create(['keeper_id' => $keeper->id]);
+        $product = Product::factory()->create();
+
+        $transaction = Transaction::create([
+            'name' => 'Pembeli', 'phone' => '081200000040', 'merchant_id' => $merchant->id,
+            'sub_total' => 2000, 'tax_total' => 200, 'grand_total' => 2200,
+        ]);
+        $transaction->transactionProducts()->create([
+            'product_id' => $product->id, 'quantity' => 2, 'price' => 1000, 'sub_total' => 2000,
+        ]);
+
+        return [$keeper, $merchant, $transaction];
+    }
+
+    public function test_current_user_includes_assigned_merchant(): void
+    {
+        [$keeper, $merchant] = $this->keeperWithTransaction();
+
+        $this->actingAs($keeper)->getJson('/api/user')
+            ->assertOk()->assertJsonPath('merchant.id', $merchant->id);
+    }
+
+    public function test_my_merchant_includes_keeper(): void
+    {
+        [$keeper] = $this->keeperWithTransaction();
+
+        $this->actingAs($keeper)->getJson('/api/my-merchant')
+            ->assertOk()->assertJsonPath('keeper.name', $keeper->name);
+    }
+
+    public function test_transaction_endpoints_include_items_with_product_and_category(): void
+    {
+        [$keeper, , $transaction] = $this->keeperWithTransaction();
+        $category = $transaction->transactionProducts()->first()->product->category->name;
+
+        foreach ([
+            [$this->manager, '/api/transactions', '0.'],
+            [$keeper, "/api/transactions/{$transaction->id}", ''],
+            [$keeper, '/api/my-merchant/transactions', 'data.0.'],
+        ] as [$user, $url, $prefix]) {
+            $this->actingAs($user)->getJson($url)
+                ->assertOk()
+                ->assertJsonPath($prefix.'transaction_products.0.quantity', 2)
+                ->assertJsonPath($prefix.'transaction_products.0.product.category.name', $category);
+        }
     }
 }

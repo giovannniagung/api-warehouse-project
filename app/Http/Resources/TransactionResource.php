@@ -34,6 +34,8 @@ class TransactionResource extends JsonResource
                     'sub_total'  => $tp->sub_total,
                 ]);
             }),
+            // Bentuk yang dibaca SPA: baris transaksi beserta produk dan kategorinya.
+            'transaction_products' => $this->whenLoaded('transactionProducts'),
             'created_at' => $this->created_at?->toDateTimeString(),
             'updated_at' => $this->updated_at?->toDateTimeString(),
         ];
