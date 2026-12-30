@@ -6,25 +6,25 @@ use App\Repositories\UserRoleRepository;
 
 class UserRoleService
 {
-    private UserRoleService $userRoleService;
+    private UserRoleRepository $userRoleRepository;
 
-    public function __construct(UserRoleService $userRoleService)
+    public function __construct(UserRoleRepository $userRoleRepository)
     {
-        $this->userRoleService = $userRoleService;
+        $this->userRoleRepository = $userRoleRepository;
     }
 
     public function assignRoleToUser(int $userId, int $roleId)
     {
-        return $this->userRoleService->assignRoleToUser($userId, $roleId);
+        return $this->userRoleRepository->assignRoleToUser($userId, $roleId);
     }
 
     public function removeRoleFromUser(int $userId, int $roleId)
     {
-        return $this->userRoleService->removeRoleFromUser($userId, $roleId);
+        return $this->userRoleRepository->removeRoleFromUser($userId, $roleId);
     }
 
     public function getUserRoles(int $userId)
     {
-        return $this->userRoleService->getUserRoles($userId);
+        return $this->userRoleRepository->getUserRoles($userId);
     }
 }

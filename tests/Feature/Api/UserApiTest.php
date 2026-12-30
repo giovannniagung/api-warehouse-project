@@ -92,7 +92,7 @@ class UserApiTest extends TestCase
         $response = $this->actingAs($this->manager, 'sanctum')
             ->postJson('/api/users/roles', [
                 'user_id' => $user->id,
-                'role'    => 'keeper',
+                'role_id' => Role::findByName('keeper', 'web')->id,
             ]);
 
         $response->assertStatus(200);
