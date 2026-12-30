@@ -143,4 +143,25 @@ class SpaBugfixTest extends TestCase
 
         $this->actingAs($this->manager)->getJson($url)->assertOk();
     }
+
+    public function test_transaction_items_survive_deleted_product_and_category(): void
+    {
+        [$keeper, , $transaction] = $this->keeperWithTransaction();
+        $product = $transaction->transactionProducts()->first()->product;
+        $name = $product->name;
+        $category = $product->category->name;
+        $product->category->delete();
+        $product->delete();
+        $merchantName = $transaction->merchant->name;
+        $transaction->merchant->delete();
+
+        $this->actingAs($this->manager)->getJson('/api/transactions')
+            ->assertOk()->assertJsonPath('0.merchant.name', $merchantName);
+
+        $this->actingAs($keeper)->getJson("/api/transactions/{$transaction->id}")
+            ->assertOk()
+            ->assertJsonPath('transaction_products.0.product.name', $name)
+            ->assertJsonPath('transaction_products.0.product.category.name', $category)
+            ->assertJsonPath('products.0.name', $name);
+    }
 }

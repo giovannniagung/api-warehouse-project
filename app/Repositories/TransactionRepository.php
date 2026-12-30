@@ -10,7 +10,7 @@ class TransactionRepository
     public function getAll(array $fields, int $perPage = 15)
     {
         return Transaction::select($fields)
-            ->with(['transactionProducts.product.category', 'merchant.keeper']) // eager loading
+            ->with($this->history(['merchant.keeper'])) // eager loading
             ->latest()
             ->paginate($perPage);
     }
@@ -18,7 +18,7 @@ class TransactionRepository
     public function getById(int $id, array $fields)
     {
         return Transaction::select($fields)
-            ->with(['transactionProducts.product.category', 'merchant.keeper'])
+            ->with($this->history(['merchant.keeper']))
             ->findOrFail($id);
     }
 
@@ -60,8 +60,23 @@ class TransactionRepository
     {
         return Transaction::where('merchant_id', $merchantId)
             ->select(['*'])
-            ->with(['merchant', 'transactionProducts.product.category'])
+            ->with($this->history(['merchant']))
             ->latest()
             ->paginate(10);
+    }
+
+    /**
+     * Relasi untuk riwayat transaksi: produk, kategori, dan merchant yang sudah
+     * dihapus (soft delete) tetap ikut, supaya transaksi lama tetap terbaca.
+     */
+    private function history(array $relations): array
+    {
+        $withTrashed = fn ($query) => $query->withTrashed();
+
+        return array_merge($relations, [
+            'merchant' => $withTrashed,
+            'transactionProducts.product' => $withTrashed,
+            'transactionProducts.product.category' => $withTrashed,
+        ]);
     }
 }
