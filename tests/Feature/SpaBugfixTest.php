@@ -1,0 +1,77 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Merchant;
+use App\Models\User;
+use App\Models\Warehouse;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\Permission\Models\Role;
+use Tests\TestCase;
+
+class SpaBugfixTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $manager;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Role::firstOrCreate(['name' => 'manager', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'keeper', 'guard_name' => 'web']);
+
+        $this->manager = User::factory()->create();
+        $this->manager->assignRole('manager');
+    }
+
+    public function test_cookie_logout_ends_the_session(): void
+    {
+        config(['sanctum.stateful' => ['localhost:5174']]);
+
+        $this->actingAs($this->manager, 'web')
+            ->withHeader('Referer', 'http://localhost:5174')
+            ->postJson('/api/logout')
+            ->assertOk();
+
+        $this->assertGuest('web');
+    }
+
+    public function test_manager_can_assign_a_role(): void
+    {
+        $user = User::factory()->create();
+        $keeper = Role::findByName('keeper', 'web');
+
+        $this->actingAs($this->manager)
+            ->postJson('/api/users/roles', ['user_id' => $user->id, 'role_id' => $keeper->id])
+            ->assertOk();
+
+        $this->assertTrue($user->fresh()->hasRole('keeper'));
+    }
+
+    public function test_warehouse_detail_includes_address(): void
+    {
+        $warehouse = Warehouse::factory()->create(['address' => 'Jalan Gudang 1']);
+
+        $this->actingAs($this->manager)
+            ->getJson("/api/warehouses/{$warehouse->id}")
+            ->assertOk()
+            ->assertJsonFragment(['address' => 'Jalan Gudang 1']);
+    }
+
+    public function test_merchant_detail_includes_address_and_phone(): void
+    {
+        $merchant = Merchant::factory()->create([
+            'keeper_id' => $this->manager->id,
+            'address' => 'Jalan Toko 1',
+            'phone' => '081200000002',
+        ]);
+
+        $this->actingAs($this->manager)
+            ->getJson("/api/merchants/{$merchant->id}")
+            ->assertOk()
+            ->assertJsonFragment(['address' => 'Jalan Toko 1'])
+            ->assertJsonFragment(['phone' => '081200000002']);
+    }
+}

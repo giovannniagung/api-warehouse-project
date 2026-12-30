@@ -115,11 +115,15 @@ class AuthTest extends TestCase
         $this->assertNotNull($token);
 
         // Logout using the token
+        $this->app['auth']->forgetGuards(); // token-login juga login di guard web
+        $this->flushSession();
         $this->withHeader('Authorization', "Bearer {$token}")
             ->postJson('/api/logout')
             ->assertStatus(200);
 
         // Token should no longer be valid
+        $this->assertDatabaseCount('personal_access_tokens', 0);
+        $this->app['auth']->forgetGuards(); // guard menyimpan user dari request sebelumnya
         $this->withHeader('Authorization', "Bearer {$token}")
             ->getJson('/api/user')
             ->assertStatus(401);
